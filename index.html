@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swarup — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Orbitron:wght@400;700&family=Courier+Prime:wght@400;700&family=Georgia:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ===== BASE ===== */
+body {
+  margin:0;
+  font-family:'Roboto',sans-serif;
+  background: linear-gradient(120deg,#0d0d0d,#1a1a1a);
+  color:#f2f2f2;
+  line-height:1.6;
+}
+header {
+  padding:3rem 2rem;
+  text-align:center;
+  background:linear-gradient(90deg,#111,#222);
+  border-bottom:2px solid #444;
+  box-shadow:0 4px 10px rgba(0,0,0,0.5);
+}
+nav a {
+  margin:0 1rem;
+  color:#1e90ff;
+  text-decoration:none;
+  font-weight:700;
+  transition:color 0.3s;
+}
+nav a:hover { color:#00bfff; }
+section { max-width:1000px; margin:3rem auto; padding:1rem; }
+h2 { border-bottom:2px solid #444; padding-bottom:0.5rem; margin-bottom:2rem; font-size:2.2rem; text-transform:uppercase; letter-spacing:1px; }
+.section-intro { font-style:italic; color:#aaa; margin-bottom:2rem; }
+
+/* ===== PROJECT PANELS ===== */
+.project { 
+  display:flex; 
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:1rem; 
+  background:#1b1b1b; 
+  padding:2rem; 
+  margin:2rem 0; 
+  border-radius:12px; 
+  border:1px solid #2f2f2f; 
+  box-shadow:0 4px 12px rgba(0,0,0,0.4); 
+  transition:transform 0.3s,box-shadow 0.3s; 
+  opacity:0; 
+  transform:translateY(40px);
+  width: 100%;
+  box-sizing: border-box;
+}
+.project.visible { opacity:1; transform:translateY(0); }
+.project:hover { transform:translateY(-6px) scale(1.02); box-shadow:0 14px 25px rgba(0,0,0,0.35); }
+.project h3 { margin-top:0; font-size:1.5rem; }
+a.button { display:inline-block; padding:0.7rem 1.5rem; margin-top:0.5rem; background:#1e90ff; color:#fff; text-decoration:none; border-radius:8px; font-weight:700; transition:background 0.3s, transform 0.3s; }
+a.button:hover { background:#00bfff; transform:scale(1.05); }
+
+/* ===== MODAL ===== */
+.modal {
+  display:none;
+  position: fixed;
+  z-index: 9999;
+  left:0;
+  top:0;
+  width:100%;
+  height:100%;
+  overflow-y:auto;
+  background-color: rgba(0,0,0,0.95);
+  padding: 3rem 1rem;
+  box-sizing: border-box;
+}
+.modal-content {
+  background: #1b1b1b;
+  color: #f2f2f2;
+  max-width: 900px;
+  margin: auto;
+  padding: 2rem;
+  border-radius: 12px;
+  font-family: 'Roboto', sans-serif;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  position: relative;
+}
+.modal-close {
+  position:absolute;
+  top:1rem;
+  right:1rem;
+  font-size:1.5rem;
+  font-weight:bold;
+  color:#f2f2f2;
+  cursor:pointer;
+  transition: color 0.3s;
+}
+.modal-close:hover { color:#1e90ff; }
+
+/* ===== BUTTON FIX ===== */
+.toggle-button {
+  background:#1e90ff;
+  color:#fff;
+  border:none;
+  padding:0.6rem 1rem;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:700;
+  margin-top:0.5rem;
+  transition:background 0.3s, transform 0.3s;
+}
+.toggle-button:hover { background:#00bfff; transform:scale(1.05); }
+
+/* ===== THEMES ===== */
+.project.night-king { background: linear-gradient(135deg,#0f0f1a,#1a1f3a); border-left:6px solid #60a5fa; box-shadow:0 0 30px rgba(96,165,250,0.35); font-family:'Orbitron',sans-serif;}
+.project.night-king h3 { color:#60a5fa; text-shadow:0 0 10px #60a5fa; }
+.project.ruins { background: linear-gradient(135deg,#1c1c1c,#2e2b2b); border-left:6px solid #d1d5db; box-shadow:0 0 30px rgba(209,213,219,0.35); font-family:'Courier Prime',monospace;}
+.project.ruins h3 { color:#d1d5db; text-shadow:0 0 8px #d1d5db; }
+.project.nest { background: linear-gradient(135deg,#1b0f0f,#2f1b1b); border-left:6px solid #ef4444; box-shadow:0 0 30px rgba(239,68,68,0.35); font-family:'Georgia',serif;}
+.project.nest h3 { color:#ef4444; text-shadow:0 0 8px #ef4444; }
+.project.cosmos { background: linear-gradient(135deg,#0a0a1f,#1a1a3d); border-left:6px solid #7f5af0; box-shadow:0 0 35px rgba(127,90,240,0.5); font-family:'Orbitron',sans-serif;}
+.project.cosmos h3 { color:#7f5af0; text-shadow:0 0 12px #7f5af0; }
+.project.olympiad { background: linear-gradient(135deg,#101010,#1a1a20); border-left:6px solid #22d3ee; box-shadow:0 0 30px rgba(34,211,238,0.35); font-family:'Courier Prime',monospace;}
+.project.olympiad h3 { color:#22d3ee; text-shadow:0 0 10px #22d3ee; }
+
+/* TYPEWRITER TITLE */
+.title { overflow:hidden; white-space:nowrap; border-right:2px solid white; animation: typing 1.5s steps(25), blink 0.6s step-end infinite alternate; }
+@keyframes typing { from { width:0; } to { width:100%; } }
+@keyframes blink  { from { border-color:transparent; } to { border-color:white; } }
+
+@media(min-width:768px){ .project{ flex-direction:row; align-items:start; } }
+footer { text-align:center; padding:2rem; border-top:2px solid #444; color:#aaa; margin-top:4rem; background:#111; }
+/* ===== PROJECT PANELS ATMOSPHERIC ===== */
+.project {
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:flex-start;
+  gap:1rem;
+  padding:2rem;
+  margin:2rem 0;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,0.05);
+  box-shadow:0 8px 30px rgba(0,0,0,0.7);
+  background:rgba(20,20,20,0.85);
+  backdrop-filter:blur(10px);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, filter 0.3s ease;
+  width:100%;
+  box-sizing:border-box;
+  position:relative;
+  overflow:hidden;
+}
+.project:hover {
+  transform:translateY(-8px) scale(1.03);
+  box-shadow:0 20px 50px rgba(0,0,0,0.85);
+  filter:brightness(1.05);
+}
+.project h3 {
+  margin:0;
+  font-size:1.6rem;
+  z-index:1;
+  position:relative;
+}
+.project p { z-index:1; position:relative; color:rgba(255,255,255,0.85); }
+
+/* ===== SPECIFIC THEMES ===== */
+/* NIGHT KING — icy, mysterious, spectral */
+.project.night-king {
+  background:linear-gradient(135deg,#0a0f25,#1b233e);
+  border-left:6px solid #60a5fa;
+  box-shadow:0 0 50px rgba(96,165,250,0.6);
+  font-family:'Orbitron',sans-serif;
+}
+.project.night-king h3 { color:#60a5fa; text-shadow:0 0 15px #60a5fa; }
+.project.night-king p { color:#c0d6f0; text-shadow:0 0 5px #0a0f25; }
+
+/* RUINS — mysterious, dark, decayed */
+.project.ruins {
+  background:linear-gradient(135deg,#1c1c1c,#2b2b2b);
+  border-left:6px solid #d1d5db;
+  box-shadow:0 0 40px rgba(209,213,219,0.5);
+  font-family:'Courier Prime',monospace;
+}
+.project.ruins h3 { color:#d1d5db; text-shadow:0 0 10px #1c1c1c; }
+.project.ruins p { color:#bbb; text-shadow:0 0 3px #000; }
+
+/* NEST — bloody, eerie, unsettling */
+.project.nest {
+  background:linear-gradient(135deg,#1b0f0f,#3a1f1f);
+  border-left:6px solid #ef4444;
+  box-shadow:0 0 50px rgba(239,68,68,0.5);
+  font-family:'Georgia',serif;
+}
+.project.nest h3 { color:#ef4444; text-shadow:0 0 12px #3a1f1f; }
+.project.nest p { color:#f4c2c2; text-shadow:0 0 4px #1b0f0f; }
+
+/* COSMOS — spacey, cosmic, purple glow */
+.project.cosmos {
+  background:linear-gradient(135deg,#0a0a1f,#1a1a3d);
+  border-left:6px solid #7f5af0;
+  box-shadow:0 0 60px rgba(127,90,240,0.6);
+  font-family:'Orbitron',sans-serif;
+}
+.project.cosmos h3 { color:#7f5af0; text-shadow:0 0 15px #1a1a3d; }
+.project.cosmos p { color:#c5b4ff; text-shadow:0 0 4px #0a0a1f; }
+
+/* OLYMPIAD — cerebral, sharp, techy */
+.project.olympiad {
+  background:linear-gradient(135deg,#101010,#1a1a20);
+  border-left:6px solid #22d3ee;
+  box-shadow:0 0 40px rgba(34,211,238,0.5);
+  font-family:'Courier Prime',monospace;
+}
+.project.olympiad h3 { color:#22d3ee; text-shadow:0 0 10px #101010; }
+.project.olympiad p { color:#b2fef7; text-shadow:0 0 4px #000; }
+
+/* ===== ATMOSPHERIC ANIMATIONS ===== */
+.project::before {
+  content:'';
+  position:absolute;
+  top:-50%; left:-50%;
+  width:200%; height:200%;
+  background:radial-gradient(circle at center, rgba(255,255,255,0.02), transparent 70%);
+  pointer-events:none;
+  animation: float 6s infinite alternate;
+}
+@keyframes float {
+  0% { transform:rotate(0deg) translate(0,0); }
+  100% { transform:rotate(360deg) translate(10px,10px); }
+}
+/* ===== FULL MODAL STYLING ===== */
+.full-text {
+  display:none;
+  position:fixed;
+  top:50%; left:50%;
+  transform:translate(-50%,-50%);
+  max-width:90%;
+  max-height:85%;
+  overflow-y:auto;
+  padding:2rem;
+  border-radius:16px;
+  z-index:1000;
+  box-shadow:0 20px 60px rgba(0,0,0,0.8);
+  backdrop-filter:blur(15px) brightness(1.1);
+  color:#fff;
+  font-size:1.05rem;
+  line-height:1.8;
+  opacity:0;
+  transition:opacity 0.5s ease, transform 0.5s ease;
+}
+
+/* MODAL OVERLAY */
+.modal-overlay {
+  display:none;
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(5px);
+  z-index:900;
+  opacity:0;
+  transition:opacity 0.5s ease;
+}
+
+/* SHOW MODAL */
+.full-text.show, .modal-overlay.show {
+  display:block;
+  opacity:1;
+}
+
+/* SPECIFIC MODAL THEMES */
+.full-text.night-king {
+  background:linear-gradient(135deg,#0a0f25,#1b233e);
+  border:2px solid #60a5fa;
+  box-shadow:0 0 60px rgba(96,165,250,0.6);
+  text-shadow:0 0 3px #0a0f25;
+}
+.full-text.ruins {
+  background:linear-gradient(135deg,#1c1c1c,#2b2b2b);
+  border:2px solid #d1d5db;
+  box-shadow:0 0 50px rgba(209,213,219,0.5);
+  text-shadow:0 0 2px #000;
+}
+.full-text.nest {
+  background:linear-gradient(135deg,#1b0f0f,#3a1f1f);
+  border:2px solid #ef4444;
+  box-shadow:0 0 60px rgba(239,68,68,0.5);
+  text-shadow:0 0 3px #3a1f1f;
+}
+.full-text.cosmos {
+  background:linear-gradient(135deg,#0a0a1f,#1a1a3d);
+  border:2px solid #7f5af0;
+  box-shadow:0 0 70px rgba(127,90,240,0.6);
+  text-shadow:0 0 4px #1a1a3d;
+}
+
+/* CLOSE BUTTON */
+.full-text .close-btn {
+  position:absolute;
+  top:1rem; right:1rem;
+  background:#ff5e5e;
+  border:none;
+  border-radius:8px;
+  padding:0.5rem 1rem;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 4px 10px rgba(0,0,0,0.5);
+  transition:transform 0.3s, background 0.3s;
+}
+.full-text .close-btn:hover {
+  background:#ff8585;
+  transform:scale(1.1);
+}
+
+/* PARTICLE EFFECT INSIDE MODALS */
+.full-text::before {
+  content:'';
+  position:absolute;
+  top:-50%; left:-50%;
+  width:200%; height:200%;
+  background:radial-gradient(circle at center, rgba(255,255,255,0.02), transparent 70%);
+  pointer-events:none;
+  animation:float 8s infinite alternate;
+}
+@keyframes float {
+  0% { transform:rotate(0deg) translate(0,0); }
+  100% { transform:rotate(360deg) translate(10px,10px); }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <h1 class="title">Swarup</h1>
+  <p>Student • Developer • Writer • Aspiring Computer Science and Software Engineering Student</p>
+  <nav>
+    <a href="#olympiads">Olympiads</a>
+    <a href="#projects">Projects</a>
+    <a href="#writing">Writing</a>
+    <a href="#books">Books</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- ===== OLYMPIADS ===== -->
+<section id="olympiads">
+  <h2>Olympiads & Competitions</h2>
+  <p class="section-intro">Challenging myself in science and math competitions to sharpen my intellect.</p>
+  <div class="project olympiad"><h3>SOF NSO</h3><p>Participated in the National Science Olympiad — tested analytical and conceptual understanding of science at a national level.</p></div>
+  <div class="project olympiad"><h3>SOF IMO</h3><p>Participated in the International Mathematics Olympiad — pushed mathematical reasoning and problem-solving skills.</p></div>
+  <div class="project olympiad"><h3>Harvard Undergraduate Science Olympiad (HUSO)</h3><p>Participated in an advanced-level science competition challenging conceptual understanding and experimentation.</p></div>
+</section>
+
+<!-- ===== PROJECTS ===== -->
+<section id="projects">
+  <h2>Projects</h2>
+  <p class="section-intro">Selected projects showcasing programming, design, creative problem-solving, and unique personal creativity.</p>
+  <div class="project night-king"><h3>Game Projects on Itch.io</h3><p>A collection of experimental and polished games demonstrating coding, interactive design, and mechanics creation.</p><a href="https://thisismad.itch.io/" class="button" target="_blank">View on Itch.io</a></div>
+</section>
+
+<!-- ===== WRITING ===== -->
+<section id="writing">
+  <h2>Writing</h2>
+  <p class="section-intro">Selected creative writing that demonstrates imagination, depth, and clarity of voice.</p>
+
+  <div class="project night-king">
+    <h3>The Night King</h3>
+    <p>A dark fantasy narrative exploring transformation, power, and the weight of immortality.</p>
+    <button class="toggle-button" data-modal="modal-night-king">Read Full Text</button>
+  </div>
+
+  <div class="project ruins">
+    <h3>Ruins</h3>
+    <p>A suspenseful exploration of abandoned civilizations and mysterious phenomena.</p>
+    <button class="toggle-button" data-modal="modal-ruins">Read Full Text</button>
+  </div>
+
+  <div class="project nest">
+    <h3>The Nest</h3>
+    <p>An eerie piece illustrating decay, survival, and predator-prey dynamics in a haunting environment.</p>
+    <button class="toggle-button" data-modal="modal-nest">Read Full Text</button>
+  </div>
+</section>
+
+<!-- ===== BOOKS ===== -->
+<section id="books">
+  <h2>Books</h2>
+  <p class="section-intro">A published work demonstrating creativity and vision.</p>
+  <div class="project cosmos">
+    <h3><a href="https://a.co/d/3j7505a" target="_blank" style="text-decoration:none;color:inherit;">Published Book</a></h3>
+    <p>A fantasy story exploring adventure, growth, and discovery across an immersive world.</p>
+    <a href="https://a.co/d/3j7505a" class="button" target="_blank">View on Amazon</a>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section id="contact">
+  <h2>Contact</h2>
+  <p>Email: your-email@example.com</p>
+  <p>GitHub: github.com/yourusername</p>
+</section>
+
+<footer>
+  <p>© 2025 Swarup. Built by hand, with precision, creativity, and purpose.</p>
+</footer>
+
+<!-- ===== MODALS ===== -->
+<div id="modal-night-king" class="modal">
+  <div class="modal-content"><span class="modal-close">&times;</span>
+
+He lay on the cold hard rock , bound by leather ropes, as he watched the children of the forest go about their daily rituals. A sharp blue crystal caught his eye. Gleaming in the darkness, the ice-like stone invoked a sense of fear in him, as if he had lost his soul. One of the children, a young man who looked to be about twenty, picked it up. He walked towards the hostage, who was struggling in his binding as he realised what was about to happen. The crystal pierced him in his chest. His heart froze, and all he knew was death. His eyes were open. He walked freely, but he didn’t feel human. He was sentient, but not alive. He wasn’t dead. His body felt cold and stiff. It was then that he realised what the shard had truly done. It had turned his entire body into ice. His soul, his mind, his heart, his very being had been frozen by that single shard of ice.
+
+The body of an infant lay cradled in his icy hands,as the slow winter breeze blew past him. He pressed his hand onto the child’s back, his sharp icy fingers going deep into the soft flesh. It remained still. Hard. Cold. The baby stirred, it’s eyes a deep, cold, blue as it turned to stare at its new father. The man who killed it and brought it back, the same way the children had done with him. He set his little follower down and watched it walk into its cottage and listened as it murdered the terrified residents that were once its parents. That was not the doing of the child. That would be his sin, a weight that he would have to carry for the rest of time. 
+
+Time flew and nothing changed. His army grew ever larger as more were consumed by the same icy terror that had consumed him, decades ago when he too was once a mortal. He slew a dragon and made it his beast, gave his army their own beasts as well. Mammoths, bears, stags, all slain and risen from his own two hands. All across the known world, man and beast feared him alike. For he was something that no one had seen, only heard of. He was something that they had never fought, yet dreaded to duel. He was a king with no throne, a warrior without a sword, a god with no followers except the ones he made. Men came and went, all calling themselves “King of Winter”, yet in the end they would all cower in fear at the mere thought of even seeing him, and would go running to their mothers like small children.
+
+Their fear pushed them to build a wall. A magnificent structure that divided the land, with one side being a realm of eternal winter, where summer was a mere fairy tale, and the other side a realm of life. Of kings, wars and glory. Of feasts and festivities. A world where summers were warm and bountiful, and winters cold yet calm. A world they had created with all their ambition. And a world that would be destroyed by it. 
+
+One day a man rose up. A single, ordinary man, who brandished a shiny sword and named himself the chosen one. The hero that would vanquish the forces of the night and unite the realm in peace and prosperity. It was he who dared to venture beyond the wall that so few had crossed since its construction. He carried nothing but a torch and his sword. How he reached so far was beyond question. He explored lands that had been lost to time, villages where men lived simple lives, with no idea that they had spent centuries separated from a land of prosperity and joy, in this eternal storm. And then he saw it. A single figure. Covered from head to toe in snow, with deep blue eyes that looked as if they were carved from ice. He swung his sword at it, and it collapsed into a pile of dust, blown into the wind. The hero felt powerful all of a sudden. He felt a sudden urge to fight more. Kill more. He took it upon himself to destroy the entire army of the undead. For that was his sworn duty to the realm. To protect it and vanquish all its enemies. And that he would do. He rode off into the darkness one night, his sword on his back, riding a horse that had been gifted to him in one of the villages. No one knows what truly happened to him, although it is almost certain that he came face to face with the legendary “Night King” as they call him in the stories. All we know is that the villagers woke to an agonising scream in the early hours of the morning, a scream that echoed all across the lands beyond the wall, and that they saw a dragon fly across them in the sky, with its rider brandishing a sword of raw, cold, ice.
+
+  </div>
+</div>
+
+<div id="modal-ruins" class="modal">
+  <div class="modal-content"><span class="modal-close">&times;</span>
+My footsteps echoed in the silence as I entered the underground ruins, my torch held high to guide me. The ruins appeared to be those of a once prosperous city. A city that was at the forefront of engineering and technology in its time. Yet now it stood in front of me, vast and sprawling, but dead nonetheless.
+As I moved inwards, I realised that the ruins were covered in some queer dark teal fungus that shimmered in the torchlight, and bubbled as it spread and ate away at the lost city. The city itself was made primarily of mahogany and deepslate, with what appeared to be a large portal frame crowning the center.
+Then my torch went out.
+As I flicked open my lighter to relight it, I heard a chirp. I turned back to see what it was. Nothing. I went back to relighting my torch when a loud shrieking filled my ears. I could barely see anything beyond my own two feet. The surroundings were constantly fading in and out of my vision, as if I was awake and asleep at the same time.
+The entire ordeal was barely a minute long. I continued exploring the ruins, drawing my knife to collect a sample of the fungus for further study, and the chirps came again as I slid it out of its sheath, followed by that horrible shrieking and the recurring state between light and dark, although it lasted longer this time, and ended with a low growl.
+It was then that I decided to tread carefully, watching my step. I was looking around, scrutinising the surroundings for a possible cause of that unearthly shrieking, when I tripped over a landing and fell face-first into an old door that creaked open as I fell. Once again the chirping came, and once again I braced myself for the cacophony that was to come, and I endured it bravely. This time it was longer, and louder, almost foreboding, as though it were warning me of a disaster to come.
+I heard something digging itself out of the ground and turned around to see what it was, and there it stood. A beast of epic proportions, with a glowing cyan heart that beat in its chest, and a wide open mouth. It had no eyes; only tendrils that twitched as it searched for its prey, readying its brick like arms for battle and its stubby feet too.
+I crept behind it silently, but I wasn't quiet enough. The fungus squished beneath my feet as I stepped forward. The beast's tendrils twitched as it turned around. It was too late. The beast had heard me. I could not escape it. It could not be stopped.
+I prepared myself to be picked up and thrown away like a toy, yet the beast only let out a deafening roar. And I went flying backwards. My sword fell out of my hand and clattered onto the ground as my bones shook from the impact. The torch too was lost in all the madness. And then I saw it. A spark. A flame. Something had caught fire where the torch landed.
+As the fire spread, the beast let out another roar in my direction, and once again I went flying. My head hit a wooden crate with a loud thuck as I landed, and then I looked behind and realised I was at the center of the city. Next to the portal.
+It was my only hope of escape. I flicked open my lighter and lit the bottom of the frame. To my immense relief, a teal cloud began to fill the frame. I stepped into it, praying for safety on the other side. 
+  </div>
+</div>
+
+<div id="modal-nest" class="modal">
+  <div class="modal-content"><span class="modal-close">&times;</span>
+The bodies hung limp on the mud-brown tree branches. The wind whistled as they swayed in both directions, their decaying faces framed by hempen rope that was beige in color. The face themselves were a sore sight to see. Some of the eyes had been pecked or gouged out and nearly all their skin had been peeled off or eaten. It was the nest. The crow’s nest.
+
+Jet - black carrion crows swooped in and out of the tree, feasting on the rotten flesh and bone alike. Crimson red blood dripped onto the soft wet soil, soaking it till the soil itself was blood red. He watched the crows have their feast, hiding behind a thicket of leaves, hoping he was concealed. He watched the crows fondling their young, as they were fed bits of rotten flesh. He saw them devour the limbs of one of the bodies, his face contracting in disgust. The red and yellow leaves of the tree rustled near the ivory bones that once had flesh. What was left of the mutilated corpses continued to sway in the wind.
+
+The young lad watched as the crows slowly devoured the inanimate objects that were once men. He endured through the grotesque sight as the crows began devouring their bowels and other organs. At long last, the time came. The bones that were once men were piled at the foot of the great oak tree. The boy was relieved. It slowly began to fade. He felt cold. The wind whistled in his ears. He felt wood beneath his feet. He looked around him. It was dusk. The sky was dotted with sparkling stars. There was something around his neck. It was itching badly. Then there was nothing beneath his feet. He gasped for air. He choked. He became a nest. A crow’s nest.
+
+  </div>
+</div>
+
+<script>
+// Toggle modals
+document.querySelectorAll('.toggle-button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const modalId = btn.getAttribute('data-modal');
+    document.getElementById(modalId).style.display = 'block';
+  });
+});
+document.querySelectorAll('.modal-close').forEach(span => {
+  span.addEventListener('click', () => {
+    span.parentElement.parentElement.style.display = 'none';
+  });
+});
+window.addEventListener('click', e => {
+  if(e.target.classList.contains('modal')) e.target.style.display='none';
+});
+
+// Reveal animations
+function revealPanels() {
+  document.querySelectorAll('.project').forEach(p => {
+    const top = p.getBoundingClientRect().top;
+    if(top < window.innerHeight - 50) p.classList.add('visible');
+  });
+}
+window.addEventListener('scroll', revealPanels);
+window.addEventListener('load', revealPanels);
+// MODAL SYSTEM
+document.querySelectorAll('.toggle-button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const panel = btn.closest('.project');
+    const modal = panel.querySelector('.full-text');
+    const overlay = document.createElement('div');
+    overlay.classList.add('modal-overlay');
+    document.body.appendChild(overlay);
+
+    // Add theme class to overlay for subtle glow matching the panel
+    overlay.classList.add(modal.classList.contains('night-king') ? 'night-king' :
+                           modal.classList.contains('ruins') ? 'ruins' :
+                           modal.classList.contains('nest') ? 'nest' :
+                           modal.classList.contains('cosmos') ? 'cosmos' : '');
+
+    modal.classList.add('show');
+    overlay.classList.add('show');
+
+    // Close button
+    const closeBtn = document.createElement('button');
+    closeBtn.textContent = 'Close';
+    closeBtn.classList.add('close-btn');
+    modal.appendChild(closeBtn);
+
+    closeBtn.addEventListener('click', () => {
+      modal.classList.remove('show');
+      overlay.classList.remove('show');
+      closeBtn.remove();
+      setTimeout(() => overlay.remove(), 500);
+    });
+
+    // Click outside to close
+    overlay.addEventListener('click', () => {
+      closeBtn.click();
+    });
+  });
+});
+
+</script>
+</body>
+</html>
